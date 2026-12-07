@@ -5,6 +5,8 @@ import path from "node:path";
 
 const ROOT_DIR = process.cwd();
 const MOSAIC_DIR = path.join(ROOT_DIR, "public", "photos", "mosaic");
+const THUMBNAIL_DIR_NAME = "thumbs";
+const FULL_DIR_NAME = "full";
 const OVERRIDES_PATH = path.join(ROOT_DIR, "data", "mosaic-overrides.json");
 const OUTPUT_PATH = path.join(
   ROOT_DIR,
@@ -108,10 +110,16 @@ function scanMosaicDirectory(overrides) {
     const { width, height } = readImageDimensions(filePath);
     const aspectRatio = roundNumber(width / height);
     const stem = fileName.replace(/\.[^.]+$/, "");
+    const src = getDerivativeSrc(THUMBNAIL_DIR_NAME, stem);
+    const fullSrc = getDerivativeSrc(FULL_DIR_NAME, stem);
+
+    assertDerivativeExists(THUMBNAIL_DIR_NAME, stem, fileName);
+    assertDerivativeExists(FULL_DIR_NAME, stem, fileName);
 
     return {
       fileName,
-      src: `/photos/mosaic/${fileName}`,
+      src,
+      fullSrc,
       alt: override.alt ?? humanizeStem(stem),
       objectPosition: override.objectPosition ?? DEFAULT_OBJECT_POSITION,
       width,
@@ -400,6 +408,7 @@ function toGeneratedPhoto(photo, index) {
 
   return {
     src: photo.src,
+    fullSrc: photo.fullSrc,
     alt: photo.alt,
     objectPosition: photo.objectPosition,
     width: photo.width,
@@ -441,6 +450,7 @@ function formatGeneratedModule(photos) {
   for (const photo of photos) {
     lines.push("  {");
     lines.push(`    src: ${JSON.stringify(photo.src)},`);
+    lines.push(`    fullSrc: ${JSON.stringify(photo.fullSrc)},`);
     lines.push(`    alt: ${JSON.stringify(photo.alt)},`);
     lines.push(`    objectPosition: ${JSON.stringify(photo.objectPosition)},`);
     lines.push(`    width: ${photo.width},`);
@@ -469,6 +479,20 @@ function formatGeneratedModule(photos) {
 
 function roundNumber(value) {
   return Number(value.toFixed(4));
+}
+
+function getDerivativeSrc(directoryName, stem) {
+  return `/photos/mosaic/${directoryName}/${stem}.webp`;
+}
+
+function assertDerivativeExists(directoryName, stem, sourceFileName) {
+  const derivativePath = path.join(MOSAIC_DIR, directoryName, `${stem}.webp`);
+
+  if (!fs.existsSync(derivativePath)) {
+    throw new Error(
+      `Missing optimized mosaic derivative for ${sourceFileName}: ${path.relative(ROOT_DIR, derivativePath)}. Run npm run optimize:mosaic.`,
+    );
+  }
 }
 
 main();

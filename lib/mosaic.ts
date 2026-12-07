@@ -17,6 +17,7 @@ export type MosaicExpansion = Record<MosaicColumnCount, MosaicSpan>;
 
 export type MosaicPhoto = {
   src: string;
+  fullSrc: string;
   alt: string;
   objectPosition: string;
   width: number;

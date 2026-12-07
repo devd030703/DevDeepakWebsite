@@ -2,22 +2,21 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
 
 import { MOSAIC_PHOTOS } from "@/lib/generated/mosaicPhotos.generated";
 import {
-  DEFAULT_MOSAIC_SPAN,
   MOSAIC_GAP_PX,
-  getExpandedSpan,
   getMosaicColumnCount,
   type MosaicProfile,
 } from "@/lib/mosaic";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-const MOSAIC_HOVER_OPEN_DELAY_MS = 90;
-const MOSAIC_HOVER_CLOSE_DELAY_MS = 140;
-const MOSAIC_HOVER_REFLOW_GUARD_MS = 260;
-const MOSAIC_HOVER_REFLOW_GUARD_DISTANCE_PX = 18;
+const EXPANDED_PHOTO_TRANSITION = {
+  type: "spring",
+  stiffness: 220,
+  damping: 30,
+  mass: 0.85,
+} as const;
 
 const PROFILE_IDLE_SCALE: Record<MosaicProfile, number> = {
   ultraWide: 1.1,
@@ -46,125 +45,6 @@ export function PhotoMosaic() {
   const [gridWidth, setGridWidth] = useState(0);
   const reduceMotion = useReducedMotion();
   const gridRef = useRef<HTMLDivElement>(null);
-  const activePhotoSrcRef = useRef<string | null>(null);
-  const activateTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const deactivateTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const hoverGuardTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pointerPositionRef = useRef<{ x: number; y: number } | null>(null);
-  const hoverLockPointerRef = useRef<{ x: number; y: number } | null>(null);
-  const isHoverGuardActiveRef = useRef(false);
-
-  const clearActivateTimer = () => {
-    if (activateTimer.current) {
-      clearTimeout(activateTimer.current);
-      activateTimer.current = null;
-    }
-  };
-
-  const clearDeactivateTimer = () => {
-    if (deactivateTimer.current) {
-      clearTimeout(deactivateTimer.current);
-      deactivateTimer.current = null;
-    }
-  };
-
-  const clearHoverGuardTimer = () => {
-    if (hoverGuardTimer.current) {
-      clearTimeout(hoverGuardTimer.current);
-      hoverGuardTimer.current = null;
-    }
-  };
-
-  const setActivePhoto = (
-    photoSrc: string | null,
-    source: "hover" | "focus" | "click" | "close",
-  ) => {
-    activePhotoSrcRef.current = photoSrc;
-    setActivePhotoSrc(photoSrc);
-
-    if (photoSrc && source === "hover") {
-      clearHoverGuardTimer();
-      isHoverGuardActiveRef.current = true;
-      hoverLockPointerRef.current = pointerPositionRef.current;
-      hoverGuardTimer.current = setTimeout(() => {
-        isHoverGuardActiveRef.current = false;
-        hoverGuardTimer.current = null;
-      }, MOSAIC_HOVER_REFLOW_GUARD_MS);
-      return;
-    }
-
-    if (!photoSrc) {
-      clearHoverGuardTimer();
-      isHoverGuardActiveRef.current = false;
-      hoverLockPointerRef.current = null;
-    }
-  };
-
-  const shouldIgnoreHoverSwitch = (photoSrc: string) => {
-    if (activePhotoSrcRef.current === photoSrc) {
-      return false;
-    }
-
-    if (!isHoverGuardActiveRef.current) {
-      return false;
-    }
-
-    const currentPointer = pointerPositionRef.current;
-    const lockedPointer = hoverLockPointerRef.current;
-
-    if (!currentPointer || !lockedPointer) {
-      return true;
-    }
-
-    const pointerDelta = Math.hypot(
-      currentPointer.x - lockedPointer.x,
-      currentPointer.y - lockedPointer.y,
-    );
-
-    return pointerDelta < MOSAIC_HOVER_REFLOW_GUARD_DISTANCE_PX;
-  };
-
-  const openTile = (
-    photoSrc: string,
-    source: "hover" | "focus" | "click",
-    immediate = false,
-  ) => {
-    clearDeactivateTimer();
-    clearActivateTimer();
-
-    if (activePhotoSrcRef.current === photoSrc) {
-      return;
-    }
-
-    if (source === "hover" && shouldIgnoreHoverSwitch(photoSrc)) {
-      return;
-    }
-
-    if (immediate || reduceMotion || source !== "hover") {
-      setActivePhoto(photoSrc, source);
-      return;
-    }
-
-    activateTimer.current = setTimeout(() => {
-      setActivePhoto(photoSrc, "hover");
-      activateTimer.current = null;
-    }, MOSAIC_HOVER_OPEN_DELAY_MS);
-  };
-
-  const closeTile = (immediate = false) => {
-    clearActivateTimer();
-    clearDeactivateTimer();
-
-    if (immediate || reduceMotion) {
-      setActivePhoto(null, "close");
-      return;
-    }
-
-    deactivateTimer.current = setTimeout(() => {
-      setActivePhoto(null, "close");
-      deactivateTimer.current = null;
-    }, MOSAIC_HOVER_CLOSE_DELAY_MS);
-  };
 
   useEffect(() => {
     const element = gridRef.current;
@@ -191,19 +71,12 @@ export function PhotoMosaic() {
     };
   }, []);
 
-  useEffect(() => {
-    return () => {
-      clearActivateTimer();
-      clearDeactivateTimer();
-      clearHoverGuardTimer();
-    };
-  }, []);
-
   const columns = getMosaicColumnCount(gridWidth || 1024);
   const cellSize =
     gridWidth > 0
       ? (gridWidth - MOSAIC_GAP_PX * (columns - 1)) / columns
       : 96;
+  const activePhoto = MOSAIC_PHOTOS.find((photo) => photo.src === activePhotoSrc);
 
   return (
     <div className="mt-16 sm:mt-20">
@@ -211,20 +84,9 @@ export function PhotoMosaic() {
         <div
           ref={gridRef}
           className="relative"
-          onPointerLeave={() => closeTile()}
-          onPointerMove={(event) => {
-            if (event.pointerType !== "mouse" && event.pointerType !== "pen") {
-              return;
-            }
-
-            pointerPositionRef.current = {
-              x: event.clientX,
-              y: event.clientY,
-            };
-          }}
           onKeyDown={(event) => {
             if (event.key === "Escape") {
-              closeTile(true);
+              setActivePhotoSrc(null);
             }
           }}
         >
@@ -235,22 +97,17 @@ export function PhotoMosaic() {
               gridAutoRows: `${cellSize}px`,
             }}
           >
-            {MOSAIC_PHOTOS.map((photo) => {
+            {MOSAIC_PHOTOS.map((photo, index) => {
               const isActive = activePhotoSrc === photo.src;
               const isDimmed = activePhotoSrc !== null && activePhotoSrc !== photo.src;
-              const activeSpan = isActive
-                ? getExpandedSpan(photo, columns)
-                : DEFAULT_MOSAIC_SPAN;
+              const layoutId = `mosaic-photo-${index}`;
 
               return (
                 <motion.button
                   key={photo.src}
                   type="button"
-                  layout
-                  className="group relative overflow-hidden rounded-lg border bg-[var(--surface-soft)] text-left backdrop-blur-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--page-bg)]"
+                  className="group relative cursor-zoom-in overflow-hidden rounded-lg border bg-[var(--surface-soft)] text-left backdrop-blur-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--page-bg)]"
                   style={{
-                    gridColumn: `span ${activeSpan.cols}`,
-                    gridRow: `span ${activeSpan.rows}`,
                     zIndex: isActive ? 1 : 0,
                     borderColor: isActive
                       ? "var(--primary)"
@@ -261,49 +118,37 @@ export function PhotoMosaic() {
                   }}
                   animate={{ opacity: isDimmed ? 0.4 : 1 }}
                   transition={{
-                    layout: { duration: reduceMotion ? 0 : 0.5, ease: EASE },
                     opacity: { duration: reduceMotion ? 0 : 0.2 },
                   }}
-                  onPointerEnter={(event) => {
-                    if (event.pointerType !== "mouse" && event.pointerType !== "pen") {
-                      return;
-                    }
-
-                    pointerPositionRef.current = {
-                      x: event.clientX,
-                      y: event.clientY,
-                    };
-                    openTile(photo.src, "hover");
-                  }}
-                  onFocus={() => openTile(photo.src, "focus", true)}
                   onBlur={(event) => {
                     if (!gridRef.current?.contains(event.relatedTarget as Node | null)) {
-                      closeTile(true);
+                      setActivePhotoSrc(null);
                     }
                   }}
                   onClick={() => {
                     if (isActive) {
-                      closeTile(true);
+                      setActivePhotoSrc(null);
                       return;
                     }
 
-                    openTile(photo.src, "click", true);
+                    setActivePhotoSrc(photo.src);
                   }}
-                  aria-label={`Expand photo: ${photo.alt}`}
+                  aria-label={`${isActive ? "Collapse" : "Expand"} photo: ${photo.alt}`}
                   aria-expanded={isActive}
                 >
                   <motion.div
+                    layoutId={layoutId}
                     className="absolute inset-0"
                     animate={{
                       scale: getThumbnailScale(photo.profile, isActive),
                     }}
-                    transition={{ duration: reduceMotion ? 0 : 0.42, ease: EASE }}
+                    transition={reduceMotion ? { duration: 0 } : EXPANDED_PHOTO_TRANSITION}
                   >
                     <Image
                       src={photo.src}
                       alt={photo.alt}
                       fill
-                      sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw"
+                      sizes="(max-width: 639px) calc((100vw - 48px) / 2), (max-width: 1023px) calc((100vw - 64px) / 3), 340px"
                       className="object-cover"
                       style={{ objectPosition: photo.objectPosition }}
                     />
@@ -325,6 +170,41 @@ export function PhotoMosaic() {
               );
             })}
           </div>
+
+          <AnimatePresence>
+            {activePhoto ? (
+              <motion.div
+                className="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-[rgba(36,2,10,0.42)] px-4 py-8 backdrop-blur-sm sm:px-8"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: reduceMotion ? 0 : 0.18 }}
+                onClick={() => setActivePhotoSrc(null)}
+                role="dialog"
+                aria-modal="true"
+                aria-label={activePhoto.alt}
+              >
+                <motion.div
+                  layoutId={`mosaic-photo-${MOSAIC_PHOTOS.indexOf(activePhoto)}`}
+                  className="relative w-full overflow-hidden rounded-lg border border-[var(--photo-frame-border)] bg-[var(--surface-soft)] shadow-[0_32px_90px_var(--shadow-soft)]"
+                  style={{
+                    aspectRatio: activePhoto.aspectRatio,
+                    width: `min(92vw, 1080px, calc(78vh * ${activePhoto.aspectRatio}))`,
+                  }}
+                  transition={reduceMotion ? { duration: 0 } : EXPANDED_PHOTO_TRANSITION}
+                >
+                  <Image
+                    src={activePhoto.fullSrc}
+                    alt={activePhoto.alt}
+                    fill
+                    sizes="(max-width: 767px) 92vw, 1080px"
+                    className="object-contain"
+                    style={{ objectPosition: activePhoto.objectPosition }}
+                  />
+                </motion.div>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
         </div>
       </LayoutGroup>
     </div>

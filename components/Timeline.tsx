@@ -1,8 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { type CSSProperties } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { type CSSProperties, useRef } from "react";
+import {
+  motion,
+  useInView,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  type MotionValue,
+} from "framer-motion";
 
 import { timelineEntries } from "@/lib/content";
 import { cn } from "@/lib/utils";
@@ -11,6 +18,12 @@ import { Container } from "./ui/Container";
 import { Reveal } from "./ui/Reveal";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+const SPRING = {
+  type: "spring",
+  stiffness: 260,
+  damping: 28,
+  mass: 0.7,
+} as const;
 
 type TimelineEntry = (typeof timelineEntries)[number];
 
@@ -193,13 +206,58 @@ function themeValue(value: ThemeValue) {
   return `light-dark(${value.light}, ${value.dark})`;
 }
 
-function LogoStage({ entry }: { entry: TimelineEntry }) {
+function TimelineRail({
+  progress,
+  reduceMotion,
+}: {
+  progress: MotionValue<number>;
+  reduceMotion: boolean | null;
+}) {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute bottom-0 top-2 z-0 hidden w-px md:left-[14.75rem] md:block lg:left-[16rem]"
+    >
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,var(--primary),var(--border-subtle),transparent)] opacity-45" />
+      <motion.div
+        className="absolute inset-0 origin-top rounded-full bg-[linear-gradient(180deg,var(--primary),var(--secondary),var(--tertiary))] shadow-[0_0_22px_var(--shadow-warm)]"
+        style={{ scaleY: reduceMotion ? 1 : progress }}
+      />
+    </div>
+  );
+}
+
+function LogoStage({
+  entry,
+  isActive,
+  reduceMotion,
+}: {
+  entry: TimelineEntry;
+  isActive: boolean;
+  reduceMotion: boolean | null;
+}) {
   const logo = LOGO_CONFIG[entry.company];
   const fallbackWordmarkColor =
     entry.company === "Nower Hill High School" ? "#111111" : "var(--page-text)";
 
   return (
-    <div className="flex h-16 w-full max-w-[22rem] items-center overflow-hidden rounded-lg border border-[var(--logo-stage-border)] bg-[var(--surface-logo-bg)] px-4 shadow-[0_18px_50px_var(--shadow-soft)] backdrop-blur-xl sm:h-20 sm:px-5">
+    <motion.div
+      initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.98 }}
+      whileInView={reduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+      animate={
+        reduceMotion
+          ? { opacity: 1 }
+          : {
+              y: isActive ? -2 : 0,
+              boxShadow: isActive
+                ? "0 22px 60px var(--shadow-warm)"
+                : "0 18px 50px var(--shadow-soft)",
+            }
+      }
+      viewport={{ once: true, amount: 0.55 }}
+      transition={SPRING}
+      className="flex h-16 w-full max-w-[22rem] items-center overflow-hidden rounded-lg border border-[var(--logo-stage-border)] bg-[var(--surface-logo-bg)] px-4 shadow-[0_18px_50px_var(--shadow-soft)] backdrop-blur-xl sm:h-20 sm:px-5"
+    >
       {logo?.src ? (
         <Image
           src={logo.src}
@@ -219,7 +277,7 @@ function LogoStage({ entry }: { entry: TimelineEntry }) {
           {logo?.fallbackWordmark ?? entry.company}
         </span>
       )}
-    </div>
+    </motion.div>
   );
 }
 
@@ -231,6 +289,12 @@ function TimelineItem({
   index: number;
 }) {
   const reduceMotion = useReducedMotion();
+  const itemRef = useRef<HTMLLIElement>(null);
+  const isInView = useInView(itemRef, {
+    amount: 0.45,
+    margin: "-36% 0px -36% 0px",
+  });
+  const isActive = reduceMotion || isInView;
   const theme = getEntryTheme(entry.company);
   const brandTypography = getBrandTypography(entry.company);
   const itemTheme = {
@@ -239,10 +303,10 @@ function TimelineItem({
   } as CSSProperties;
 
   return (
-    <li className="relative">
+    <li ref={itemRef} className="relative">
       <Reveal delay={Math.min(index * 0.06, 0.42)} distance={18}>
         <div
-          className="grid gap-4 md:grid-cols-[11rem_3.5rem_minmax(0,1fr)] md:gap-6 lg:grid-cols-[12rem_4rem_minmax(0,1fr)] lg:gap-8"
+          className="relative z-10 grid gap-4 md:grid-cols-[11rem_3.5rem_minmax(0,1fr)] md:gap-6 lg:grid-cols-[12rem_4rem_minmax(0,1fr)] lg:gap-8"
           style={itemTheme}
         >
           <div className="md:pt-9 lg:pt-10">
@@ -250,48 +314,129 @@ function TimelineItem({
               {entry.date}
             </div>
             <div className="hidden md:block md:text-right">
-              <p className="font-display text-[1rem] font-black leading-tight tracking-normal text-[var(--page-text)] opacity-70 lg:text-[1.18rem]">
+              <motion.p
+                animate={
+                  reduceMotion
+                    ? { opacity: 1, y: 0, color: "var(--page-text)" }
+                    : {
+                        opacity: isActive ? 1 : 0.62,
+                        y: isActive ? -2 : 0,
+                        color: isActive
+                          ? "var(--entry-accent)"
+                          : "var(--page-text)",
+                      }
+                }
+                transition={{ duration: 0.45, ease: EASE }}
+                className="font-display text-[1rem] font-black leading-tight tracking-normal lg:text-[1.18rem]"
+              >
                 {entry.date}
-              </p>
+              </motion.p>
             </div>
           </div>
 
           <div className="relative hidden md:flex justify-center">
-            <div
+            <motion.div
+              animate={
+                reduceMotion
+                  ? { scale: 1 }
+                  : {
+                      scale: isActive ? 1.06 : 1,
+                      borderColor: isActive
+                        ? "var(--entry-accent)"
+                        : "var(--border-subtle)",
+                    }
+              }
+              transition={SPRING}
               className="relative mt-10 flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-raised)]"
-              style={{ boxShadow: "0 18px 44px var(--shadow-warm)" }}
+              style={{
+                boxShadow: isActive
+                  ? "0 18px 50px var(--shadow-warm)"
+                  : "0 18px 44px var(--shadow-soft)",
+              }}
             >
-              {index === 0 && (
-                <span
-                  className="absolute inset-0 animate-ping rounded-full opacity-25"
-                  style={{ backgroundColor: "var(--entry-accent)" }}
-                />
-              )}
-              <div
+              <motion.span
+                className="absolute inset-[-0.45rem] rounded-full"
+                animate={
+                  reduceMotion
+                    ? { opacity: 0.2, scale: 1 }
+                    : {
+                        opacity: isActive ? 0.22 : 0,
+                        scale: isActive ? 1 : 0.72,
+                      }
+                }
+                transition={SPRING}
+                style={{ backgroundColor: "var(--entry-accent)" }}
+              />
+              <motion.div
+                animate={
+                  reduceMotion
+                    ? { scale: 1 }
+                    : { scale: isActive ? 1.12 : 1 }
+                }
+                transition={SPRING}
                 className="h-2.5 w-2.5 rounded-full"
                 style={{ backgroundColor: "var(--entry-accent)" }}
               />
-            </div>
+            </motion.div>
           </div>
 
           <motion.div
-            whileHover={reduceMotion ? undefined : { y: -6, scale: 1.01 }}
+            animate={
+              reduceMotion
+                ? {
+                    y: 0,
+                    borderColor: "var(--border-subtle)",
+                    boxShadow: "0 24px 70px var(--shadow-soft)",
+                  }
+                : {
+                    y: isActive ? -3 : 0,
+                    borderColor: isActive
+                      ? "var(--entry-accent)"
+                      : "var(--border-subtle)",
+                    boxShadow: isActive
+                      ? "0 30px 82px var(--shadow-warm)"
+                      : "0 24px 70px var(--shadow-soft)",
+                  }
+            }
+            whileHover={reduceMotion ? undefined : { y: -6, scale: 1.006 }}
             transition={{ duration: 0.5, ease: EASE }}
             className="group relative rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-soft)] p-5 pt-7 shadow-[0_24px_70px_var(--shadow-soft)] backdrop-blur-xl sm:p-6 sm:pt-8 lg:p-8"
           >
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-x-4 top-0 h-px sm:inset-x-6 lg:inset-x-8"
+              className="pointer-events-none absolute inset-x-4 top-0 h-px overflow-hidden sm:inset-x-6 lg:inset-x-8"
               style={{
                 background:
                   "linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, var(--primary) 18%, var(--entry-accent) 56%, rgba(255, 255, 255, 0) 100%)",
-                opacity: 0.58,
+                opacity: isActive ? 0.82 : 0.58,
               }}
-            />
+            >
+              <motion.span
+                className="absolute inset-y-0 w-1/3 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.82),transparent)]"
+                animate={
+                  reduceMotion
+                    ? { opacity: 0, x: "0%" }
+                    : {
+                        opacity: isActive ? [0, 0.55, 0] : 0,
+                        x: isActive ? ["-120%", "320%"] : "-120%",
+                      }
+                }
+                transition={{
+                  duration: 1.45,
+                  ease: EASE,
+                  repeat: isActive && !reduceMotion ? Infinity : 0,
+                  repeatDelay: 2.2,
+                }}
+              />
+            </div>
 
             <div className="grid gap-3 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.1fr)] xl:items-end xl:gap-9">
               <div>
-                <LogoStage entry={entry} />
+                <LogoStage
+                  entry={entry}
+                  isActive={Boolean(isActive)}
+                  reduceMotion={reduceMotion}
+                />
               </div>
 
               <div className="max-w-[46ch] xl:self-end">
@@ -321,6 +466,18 @@ function TimelineItem({
 }
 
 export function Timeline() {
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ["start 70%", "end 45%"],
+  });
+  const railProgress = useSpring(scrollYProgress, {
+    stiffness: 92,
+    damping: 30,
+    mass: 0.45,
+  });
+
   return (
     <section
       id="timeline"
@@ -336,8 +493,9 @@ export function Timeline() {
       />
 
       <Container className="max-w-[90rem]">
-        <div className="relative mt-12 sm:mt-14">
-          <ol className="relative space-y-8 before:absolute before:bottom-0 before:top-2 before:hidden before:w-px before:bg-[linear-gradient(180deg,var(--primary),var(--border-subtle),transparent)] before:opacity-45 before:content-[''] md:before:left-[14.75rem] md:before:block lg:before:left-[16rem] sm:space-y-10 lg:space-y-12">
+        <div ref={timelineRef} className="relative mt-12 sm:mt-14">
+          <TimelineRail progress={railProgress} reduceMotion={reduceMotion} />
+          <ol className="relative z-10 space-y-8 sm:space-y-10 lg:space-y-12">
             {timelineEntries.map((entry, index) => (
               <TimelineItem
                 key={`${entry.company}-${entry.role}`}

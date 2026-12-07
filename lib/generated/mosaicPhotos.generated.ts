@@ -4,7 +4,8 @@ import type { MosaicPhoto } from "@/lib/mosaic";
 // Do not edit manually.
 export const MOSAIC_PHOTOS = [
   {
-    src: "/photos/mosaic/Engine_Product_Associate_1.PNG",
+    src: "/photos/mosaic/thumbs/Engine_Product_Associate_1.webp",
+    fullSrc: "/photos/mosaic/full/Engine_Product_Associate_1.webp",
     alt: "Engine by Starling",
     objectPosition: "center 26%",
     width: 1320,
@@ -18,7 +19,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/Starling_Bank_2.jpeg",
+    src: "/photos/mosaic/thumbs/Starling_Bank_2.webp",
+    fullSrc: "/photos/mosaic/full/Starling_Bank_2.webp",
     alt: "Starling Bank",
     objectPosition: "center 36%",
     width: 726,
@@ -32,7 +34,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/kcl_entrepreneurs_society_1.PNG",
+    src: "/photos/mosaic/thumbs/kcl_entrepreneurs_society_1.webp",
+    fullSrc: "/photos/mosaic/full/kcl_entrepreneurs_society_1.webp",
     alt: "Kcl Entrepreneurs Society",
     objectPosition: "center",
     width: 1290,
@@ -46,7 +49,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/amicable_1.jpeg",
+    src: "/photos/mosaic/thumbs/amicable_1.webp",
+    fullSrc: "/photos/mosaic/full/amicable_1.webp",
     alt: "amicable",
     objectPosition: "center",
     width: 4032,
@@ -60,7 +64,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/apple_3.jpeg",
+    src: "/photos/mosaic/thumbs/apple_3.webp",
+    fullSrc: "/photos/mosaic/full/apple_3.webp",
     alt: "Apple",
     objectPosition: "center",
     width: 600,
@@ -74,7 +79,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/Engine_Analyst_1.jpeg",
+    src: "/photos/mosaic/thumbs/Engine_Analyst_1.webp",
+    fullSrc: "/photos/mosaic/full/Engine_Analyst_1.webp",
     alt: "Engine by Starling",
     objectPosition: "center",
     width: 4105,
@@ -88,7 +94,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/amicable_2.jpeg",
+    src: "/photos/mosaic/thumbs/amicable_2.webp",
+    fullSrc: "/photos/mosaic/full/amicable_2.webp",
     alt: "amicable",
     objectPosition: "center",
     width: 4284,
@@ -102,7 +109,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/kcl_entrepreneurs_society_10.JPG",
+    src: "/photos/mosaic/thumbs/kcl_entrepreneurs_society_10.webp",
+    fullSrc: "/photos/mosaic/full/kcl_entrepreneurs_society_10.webp",
     alt: "Kcl Entrepreneurs Society",
     objectPosition: "center",
     width: 2592,
@@ -116,7 +124,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/King_College_London_1.jpeg",
+    src: "/photos/mosaic/thumbs/King_College_London_1.webp",
+    fullSrc: "/photos/mosaic/full/King_College_London_1.webp",
     alt: "King's College London",
     objectPosition: "center 22%",
     width: 4032,
@@ -130,7 +139,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/kcl_entrepreneurs_society_3.png",
+    src: "/photos/mosaic/thumbs/kcl_entrepreneurs_society_3.webp",
+    fullSrc: "/photos/mosaic/full/kcl_entrepreneurs_society_3.webp",
     alt: "Kcl Entrepreneurs Society",
     objectPosition: "center",
     width: 6912,
@@ -144,7 +154,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/Engine_Analyst_4.png",
+    src: "/photos/mosaic/thumbs/Engine_Analyst_4.webp",
+    fullSrc: "/photos/mosaic/full/Engine_Analyst_4.webp",
     alt: "Engine by Starling",
     objectPosition: "center 30%",
     width: 2259,
@@ -158,7 +169,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/amicable_3.jpeg",
+    src: "/photos/mosaic/thumbs/amicable_3.webp",
+    fullSrc: "/photos/mosaic/full/amicable_3.webp",
     alt: "amicable",
     objectPosition: "center",
     width: 4032,
@@ -172,7 +184,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/apple_1.jpeg",
+    src: "/photos/mosaic/thumbs/apple_1.webp",
+    fullSrc: "/photos/mosaic/full/apple_1.webp",
     alt: "Apple",
     objectPosition: "center",
     width: 4032,
@@ -186,7 +199,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/kraken_2.jpeg",
+    src: "/photos/mosaic/thumbs/kraken_2.webp",
+    fullSrc: "/photos/mosaic/full/kraken_2.webp",
     alt: "Kraken",
     objectPosition: "center",
     width: 4032,
@@ -200,7 +214,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/kcl_entrepreneurs_society_11.JPG",
+    src: "/photos/mosaic/thumbs/kcl_entrepreneurs_society_11.webp",
+    fullSrc: "/photos/mosaic/full/kcl_entrepreneurs_society_11.webp",
     alt: "Kcl Entrepreneurs Society",
     objectPosition: "center",
     width: 2592,
@@ -214,7 +229,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/Engine_Analyst_2.jpeg",
+    src: "/photos/mosaic/thumbs/Engine_Analyst_2.webp",
+    fullSrc: "/photos/mosaic/full/Engine_Analyst_2.webp",
     alt: "Engine by Starling",
     objectPosition: "center 24%",
     width: 5712,
@@ -228,7 +244,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/merch_1.jpeg",
+    src: "/photos/mosaic/thumbs/merch_1.webp",
+    fullSrc: "/photos/mosaic/full/merch_1.webp",
     alt: "Personal",
     objectPosition: "center",
     width: 4032,
@@ -242,7 +259,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/apple_2.jpeg",
+    src: "/photos/mosaic/thumbs/apple_2.webp",
+    fullSrc: "/photos/mosaic/full/apple_2.webp",
     alt: "Apple",
     objectPosition: "center",
     width: 4032,
@@ -256,7 +274,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/Starling_Bank_1.jpeg",
+    src: "/photos/mosaic/thumbs/Starling_Bank_1.webp",
+    fullSrc: "/photos/mosaic/full/Starling_Bank_1.webp",
     alt: "Starling Bank",
     objectPosition: "center 22%",
     width: 5712,
@@ -270,7 +289,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/kcl_entrepreneurs_society_2.jpeg",
+    src: "/photos/mosaic/thumbs/kcl_entrepreneurs_society_2.webp",
+    fullSrc: "/photos/mosaic/full/kcl_entrepreneurs_society_2.webp",
     alt: "Kcl Entrepreneurs Society",
     objectPosition: "center",
     width: 5712,
@@ -284,7 +304,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/Engine_Product_Associate_2.jpeg",
+    src: "/photos/mosaic/thumbs/Engine_Product_Associate_2.webp",
+    fullSrc: "/photos/mosaic/full/Engine_Product_Associate_2.webp",
     alt: "Engine by Starling",
     objectPosition: "center 38%",
     width: 5712,
@@ -298,7 +319,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/kcl_entrepreneurs_society_4.jpg",
+    src: "/photos/mosaic/thumbs/kcl_entrepreneurs_society_4.webp",
+    fullSrc: "/photos/mosaic/full/kcl_entrepreneurs_society_4.webp",
     alt: "Kcl Entrepreneurs Society",
     objectPosition: "center",
     width: 1000,
@@ -312,7 +334,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/apple_5.jpeg",
+    src: "/photos/mosaic/thumbs/apple_5.webp",
+    fullSrc: "/photos/mosaic/full/apple_5.webp",
     alt: "Apple",
     objectPosition: "center",
     width: 4032,
@@ -326,7 +349,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/Starling_Bank_3.jpeg",
+    src: "/photos/mosaic/thumbs/Starling_Bank_3.webp",
+    fullSrc: "/photos/mosaic/full/Starling_Bank_3.webp",
     alt: "Starling Bank",
     objectPosition: "center 28%",
     width: 5712,
@@ -340,7 +364,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/Starling_Bank_4.jpeg",
+    src: "/photos/mosaic/thumbs/Starling_Bank_4.webp",
+    fullSrc: "/photos/mosaic/full/Starling_Bank_4.webp",
     alt: "Starling Bank",
     objectPosition: "center",
     width: 4032,
@@ -354,7 +379,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/Engine_Product_Associate_3.jpeg",
+    src: "/photos/mosaic/thumbs/Engine_Product_Associate_3.webp",
+    fullSrc: "/photos/mosaic/full/Engine_Product_Associate_3.webp",
     alt: "Engine by Starling",
     objectPosition: "center 32%",
     width: 4032,
@@ -368,7 +394,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/kcl_entrepreneurs_society_5.JPG",
+    src: "/photos/mosaic/thumbs/kcl_entrepreneurs_society_5.webp",
+    fullSrc: "/photos/mosaic/full/kcl_entrepreneurs_society_5.webp",
     alt: "Kcl Entrepreneurs Society",
     objectPosition: "center",
     width: 2592,
@@ -382,7 +409,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/Starling_Bank_5.jpeg",
+    src: "/photos/mosaic/thumbs/Starling_Bank_5.webp",
+    fullSrc: "/photos/mosaic/full/Starling_Bank_5.webp",
     alt: "Starling Bank",
     objectPosition: "center",
     width: 4032,
@@ -396,7 +424,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/kcl_entrepreneurs_society_6.JPG",
+    src: "/photos/mosaic/thumbs/kcl_entrepreneurs_society_6.webp",
+    fullSrc: "/photos/mosaic/full/kcl_entrepreneurs_society_6.webp",
     alt: "Kcl Entrepreneurs Society",
     objectPosition: "center",
     width: 5000,
@@ -410,7 +439,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/kcl_entrepreneurs_society_7.jpeg",
+    src: "/photos/mosaic/thumbs/kcl_entrepreneurs_society_7.webp",
+    fullSrc: "/photos/mosaic/full/kcl_entrepreneurs_society_7.webp",
     alt: "Kcl Entrepreneurs Society",
     objectPosition: "center",
     width: 5712,
@@ -424,7 +454,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/kcl_entrepreneurs_society_8.JPG",
+    src: "/photos/mosaic/thumbs/kcl_entrepreneurs_society_8.webp",
+    fullSrc: "/photos/mosaic/full/kcl_entrepreneurs_society_8.webp",
     alt: "Kcl Entrepreneurs Society",
     objectPosition: "center",
     width: 2592,
@@ -438,7 +469,8 @@ export const MOSAIC_PHOTOS = [
     },
   },
   {
-    src: "/photos/mosaic/kcl_entrepreneurs_society_9.jpeg",
+    src: "/photos/mosaic/thumbs/kcl_entrepreneurs_society_9.webp",
+    fullSrc: "/photos/mosaic/full/kcl_entrepreneurs_society_9.webp",
     alt: "Kcl Entrepreneurs Society",
     objectPosition: "center",
     width: 4032,

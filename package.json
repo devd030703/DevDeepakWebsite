@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "optimize:mosaic": "node scripts/optimize-mosaic-images.mjs",
     "generate:mosaic": "node scripts/generate-mosaic-metadata.mjs",
     "predev": "npm run generate:mosaic",
     "prebuild": "npm run generate:mosaic",
@@ -28,6 +29,7 @@
     "eslint": "^9.38.0",
     "eslint-config-next": "^16.1.6",
     "postcss": "^8.5.6",
+    "sharp": "^0.34.5",
     "tailwindcss": "^3.4.18",
     "typescript": "^5.9.3"
   }
